@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Profile Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+<div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: white;">Edit Profile</h1>
+            <a href="profile.html" class="btn btn-primary" style="margin-top: 15px;">View Profile</a>
+        </div>
+        
+        <div class="profile-section">
+            <form id="editForm">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <img src="https://via.placeholder.com/150/ff6b6b/ffffff?text=Profile" alt="Profile Image" class="profile-img" id="profileImg">
+                    <input type="file" id="profilePhoto" accept="image/*" style="margin-top: 10px;">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" value="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" value="Doe" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" value="john.doe@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" value="+1 (555) 123-4567">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" value="New York, USA">
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" value="1990-01-15">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" rows="4" style="width: 100%; padding: 15px; border: 2px solid #e1e1e1; border-radius: 10px; font-family: inherit;">Web Developer with 5+ years experience in modern web technologies.</textarea>
+                </div>
+                
+                <button type="submit" class="save-btn">💾 Save Changes</button>
+                
+                <div id="successMsg" class="success-msg">
+                    ✅ Profile updated successfully!
+                </div>
+            </form>
+        </div>
+        
+        <a href="index.html" class="btn" style="background: linear-gradient(45deg, #a8e6cf, #88d8a3); color: #2d5a3d; display: block; text-align: center; margin-top: 20px;">← Back to Home</a>
+    </div>
+
+    <script>
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simulate save
+            document.getElementById('successMsg').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('successMsg').style.display = 'none';
+            }, 3000);
+        });
+
+        document.getElementById('profilePhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImg').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>

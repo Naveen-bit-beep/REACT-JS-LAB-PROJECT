@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Page - Profile Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+<div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: white;">Your Profile</h1>
+            <button id="toggleEdit" class="btn btn-secondary" style="margin-top: 15px;">✏️ Edit Profile</button>
+            <a href="edit-profile.html" style="display: none;" id="viewEditLink" class="btn btn-secondary" style="margin-top: 15px;">Full Edit</a>
+        </div>
+        
+        <div class="profile-section">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <img src="https://via.placeholder.com/150/ff6b6b/ffffff?text=Profile" alt="Profile Image" class="profile-img" id="profileImg">
+                <input type="file" id="profilePhoto" accept="image/*" style="display: none; margin-top: 10px;">
+                <div id="photoChangeMsg" style="color: #00b894; font-weight: bold; margin-top: 5px; display: none;">Photo updated!</div>
+            </div>
+            
+            <div class="profile-info" id="profileInfo">
+                <div class="info-item">
+                    <div class="info-label">Name</div>
+                    <div class="info-value" data-field="name">John Doe</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value" data-field="email">john.doe@example.com</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value" data-field="phone">+1 (555) 123-4567</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Location</div>
+                    <div class="info-value" data-field="location">New York, USA</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date of Birth</div>
+                    <div class="info-value" data-field="dob">January 15, 1990</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Member Since</div>
+                    <div class="info-value" data-field="memberSince">March 2020</div>
+                </div>
+            </div>
+            <div id="successMsg" class="success-msg" style="display: none;">
+                ✅ Profile updated successfully!
+            </div>
+        </div>
+        
+        <div id="editControls" style="display: none; text-align: center; margin: 20px 0;">
+            <button id="saveBtn" class="save-btn">💾 Save Changes</button>
+            <button id="cancelBtn" class="btn btn-secondary" style="margin-left: 10px;">Cancel</button>
+        </div>
+        <a href="index.html" class="btn" style="background: linear-gradient(45deg, #a8e6cf, #88d8a3); color: #2d5a3d; display: block; text-align: center; margin-top: 20px;">← Back to Home</a>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('toggleEdit');
+        const viewEditLink = document.getElementById('viewEditLink');
+        const profileInfo = document.getElementById('profileInfo');
+        const editControls = document.getElementById('editControls');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const profileImg = document.getElementById('profileImg');
+        const profilePhoto = document.getElementById('profilePhoto');
+        const photoChangeMsg = document.getElementById('photoChangeMsg');
+        const successMsg = document.getElementById('successMsg');
+
+        let isEditMode = false;
+        let profileData = JSON.parse(localStorage.getItem('profileData')) || {
+            img: 'https://via.placeholder.com/150/ff6b6b/ffffff?text=Profile',
+            name: 'John Doe',
+            email: 'john.doe@example.com',
+            phone: '+1 (555) 123-4567',
+            location: 'New York, USA',
+            dob: 'January 15, 1990',
+            memberSince: 'March 2020'
+        };
+
+        function loadProfile() {
+            profileImg.src = profileData.img;
+            document.querySelector('[data-field="name"]').textContent = profileData.name;
+            document.querySelector('[data-field="email"]').textContent = profileData.email;
+            document.querySelector('[data-field="phone"]').textContent = profileData.phone;
+            document.querySelector('[data-field="location"]').textContent = profileData.location;
+            document.querySelector('[data-field="dob"]').textContent = profileData.dob;
+            document.querySelector('[data-field="memberSince"]').textContent = profileData.memberSince;
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const infoItems = profileInfo.querySelectorAll('.info-item');
+            
+            if (isEditMode) {
+                toggleBtn.textContent = '👁️ View Profile';
+                toggleBtn.classList.remove('btn-secondary');
+                toggleBtn.classList.add('btn-primary');
+                editControls.style.display = 'block';
+                profilePhoto.style.display = 'block';
+                infoItems.forEach(item => {
+                    const valueDiv = item.querySelector('.info-value');
+                    const field = valueDiv.dataset.field;
+                    const input = document.createElement('input');
+                    input.type = field === 'email' ? 'email' : field === 'phone' ? 'tel' : field === 'dob' ? 'date' : 'text';
+                    if (field === 'dob') input.value = '1990-01-15'; // Default format conversion
+                    else input.value = profileData[field];
+                    input.classList.add('edit-input');
+                    valueDiv.innerHTML = '';
+                    valueDiv.appendChild(input);
+                    item.classList.add('edit-mode');
+                });
+            } else {
+                toggleBtn.textContent = '✏️ Edit Profile';
+                toggleBtn.classList.remove('btn-primary');
+                toggleBtn.classList.add('btn-secondary');
+                editControls.style.display = 'none';
+                profilePhoto.style.display = 'none';
+                infoItems.forEach(item => item.classList.remove('edit-mode'));
+                loadProfile();
+            }
+        }
+
+        function saveProfile() {
+            const infoItems = profileInfo.querySelectorAll('.info-item');
+            infoItems.forEach(item => {
+                const input = item.querySelector('input');
+                if (input) {
+                    const field = item.querySelector('.info-value').dataset.field;
+                    profileData[field] = input.value;
+                }
+            });
+            localStorage.setItem('profileData', JSON.stringify(profileData));
+            successMsg.style.display = 'block';
+            setTimeout(() => successMsg.style.display = 'none', 3000);
+            toggleEditMode(); // Exit edit mode
+        }
+
+        toggleBtn.addEventListener('click', toggleEditMode);
+        saveBtn.addEventListener('click', saveProfile);
+        cancelBtn.addEventListener('click', toggleEditMode);
+
+        profilePhoto.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    profileData.img = e.target.result;
+                    profileImg.src = e.target.result;
+                    photoChangeMsg.style.display = 'block';
+                    setTimeout(() => photoChangeMsg.style.display = 'none', 2000);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Initial load
+        loadProfile();
+    </script>
+</body>
+</html>
